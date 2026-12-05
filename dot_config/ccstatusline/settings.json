@@ -1,0 +1,63 @@
+{
+  "version": 3,
+  "lines": [
+    [
+      {
+        "id": "abcf924e-c6be-4ae0-9a1b-7906adc7edc0",
+        "type": "model"
+      },
+      {
+        "id": "fa73f99c-ce2f-4f1f-9d5b-a2646fad9c40",
+        "type": "separator"
+      },
+      {
+        "id": "bbec7614-b020-4c86-82ab-9466f2337025",
+        "type": "context-percentage",
+        "color": "brightRed"
+      },
+      {
+        "id": "a994e258-69ff-4e38-8cdd-52fd709cc846",
+        "type": "separator"
+      },
+      {
+        "id": "e00aad69-4530-4a18-bf46-077ad196e81c",
+        "type": "context-percentage-usable",
+        "color": "green"
+      }
+    ],
+    [
+      {
+        "id": "5",
+        "type": "context-bar",
+        "color": "yellow"
+      }
+    ],
+    [
+      {
+        "id": "0f180054-03b9-4270-92d5-ecf58d81ee9a",
+        "type": "current-working-dir",
+        "color": "brightMagenta"
+      }
+    ]
+  ],
+  "flexMode": "full-minus-40",
+  "compactThreshold": 60,
+  "colorLevel": 2,
+  "inheritSeparatorColors": false,
+  "globalBold": false,
+  "gitCacheTtlSeconds": 5,
+  "minimalistMode": false,
+  "powerline": {
+    "enabled": false,
+    "separators": [
+      ""
+    ],
+    "separatorInvertBackground": [
+      false
+    ],
+    "startCaps": [],
+    "endCaps": [],
+    "autoAlign": false,
+    "continueThemeAcrossLines": false
+  }
+}

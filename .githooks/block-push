@@ -1,0 +1,6 @@
+#!/bin/sh
+# ~/.config のローカル git からの push をすべて止める（pre-push として配置する）
+# 公開できない情報を含む *.local も履歴に入っているため、どこにも push しない
+echo "pre-push: ~/.config のローカル git は push しません（公開できない情報を含む *.local も履歴に入っているため）" >&2
+echo "公開する変更は chezmoi re-add で取り込み、chezmoi のソースから push してください" >&2
+exit 1

@@ -1,0 +1,20 @@
+#!/bin/sh
+# コミットメッセージに秘密情報・公開できない情報がないか gitleaks で検査する
+# ローカル設定（~/.config/gitleaks/local.toml）があれば優先し、なければリポジトリ直下の .gitleaks.toml を使う
+. "$(dirname "$0")/_chain.sh"
+run_global_hook commit-msg "$@" || exit 1
+PATH="$HOME/.local/share/mise/shims:$PATH"
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "commit-msg: gitleaks が見つかりません（mise use -g gitleaks）" >&2
+  exit 1
+fi
+MSG="$1"
+LOCAL="${XDG_CONFIG_HOME:-$HOME/.config}/gitleaks/local.toml"
+set --
+if [ -f "$LOCAL" ]; then
+  set -- --config "$LOCAL"
+fi
+# commit -v の差分部分（scissors 行以降）は pre-commit で検査済みなので除く
+# コメント行は除かない（--cleanup=verbatim ではそのままメッセージに残るため）
+sed -e '/^# -\{24\} >8 -\{24\}$/,$d' "$MSG" \
+  | gitleaks stdin --redact --no-banner -v "$@"

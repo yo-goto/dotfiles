@@ -1,0 +1,55 @@
+# ウィンドウ装飾
+macos-titlebar-style = hidden
+macos-window-shadow = false
+
+# option キーを alt として扱う (alacritty の option_as_alt = "Both" 相当)
+macos-option-as-alt = true
+
+# パディング
+window-padding-x = 10
+window-padding-y = 10
+window-padding-balance = true
+
+# 背景の透明度
+background-opacity = 0.8
+
+# 太字を明るい色で描画する
+bold-color = bright
+
+# カラー設定
+# theme from https://gist.github.com/AlphaTechnolog/d1d5f6557f77f71519cb5713268da7dd
+background = #2D2A2E
+foreground = #fff1f3
+
+palette = 0=#2c2525
+palette = 1=#fd6883
+palette = 2=#adda78
+palette = 3=#f9cc6c
+palette = 4=#f38d70
+palette = 5=#a8a9eb
+palette = 6=#85dacc
+palette = 7=#fff1f3
+palette = 8=#72696a
+palette = 9=#fd6883
+palette = 10=#adda78
+palette = 11=#f9cc6c
+palette = 12=#f38d70
+palette = 13=#a8a9eb
+palette = 14=#85dacc
+palette = 15=#fff1f3
+
+# フォント
+font-family = "HackGen Console NF"
+font-size = 12
+# alacritty と同じく CoreText のフォントスムージングで線を太らせる (既定の false だと細くかすれて見える)
+font-thicken = true
+# 文字の縁を線形空間で合成する。暗い背景の明るい文字が太く濃く見え、alacritty の見た目に近づく
+alpha-blending = linear
+
+# キーバインド
+# 日本語配列の ¥ キーをバックスラッシュとして送る
+keybind = IntlYen=text:\\
+# Shift+Return で ESC + Return を送る (readline 等での改行入力用)
+keybind = shift+enter=text:\x1b\r
+# Cmd+Shift+= でフォント拡大 (alacritty の IncreaseFontSize 相当)
+keybind = super+shift+equal=increase_font_size:1

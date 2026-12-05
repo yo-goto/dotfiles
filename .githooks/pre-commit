@@ -1,0 +1,16 @@
+#!/bin/sh
+# コミット前に、ステージした変更に秘密情報がないか gitleaks で検査する
+# ローカル設定（~/.config/gitleaks/local.toml）があれば優先し、なければリポジトリ直下の .gitleaks.toml を使う
+. "$(dirname "$0")/_chain.sh"
+run_global_hook pre-commit "$@" || exit 1
+PATH="$HOME/.local/share/mise/shims:$PATH"
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks が見つかりません（mise use -g gitleaks）" >&2
+  exit 1
+fi
+LOCAL="${XDG_CONFIG_HOME:-$HOME/.config}/gitleaks/local.toml"
+set --
+if [ -f "$LOCAL" ]; then
+  set -- --config "$LOCAL"
+fi
+exec gitleaks git --pre-commit --staged --redact --no-banner -v "$@"

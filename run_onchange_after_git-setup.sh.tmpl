@@ -1,0 +1,135 @@
+#!/bin/sh
+# dotfiles リポジトリの git 設定とフック、gitleaks のローカル設定のひな形を配置する
+# フック・ID・machine が変わると再実行される（署名用の鍵を置いた後などは chezmoi apply ~/git-setup.sh で再実行）:
+#   pre-commit {{ include ".githooks/pre-commit" | sha256sum }}
+#   commit-msg {{ include ".githooks/commit-msg" | sha256sum }}
+#   pre-push   {{ include ".githooks/pre-push" | sha256sum }}
+#   block-push {{ include ".githooks/block-push" | sha256sum }}
+#   _chain.sh  {{ include ".githooks/_chain.sh" | sha256sum }}
+# グローバルな core.hooksPath のフックが増減したときも再実行する（その名前のフックを中継するため）:
+#   global     {{ output "sh" "-c" "d=$(git config --global --path core.hooksPath || git config --system --path core.hooksPath) && ls \"$d\"; true" | sha256sum }}
+set -eu
+
+SRC="{{ .chezmoi.sourceDir }}"
+CFG="{{ .chezmoi.homeDir }}/.config"
+
+# install_hook <リポジトリ> <.githooks のファイル名> [配置するときの名前]
+install_hook() {
+  cp "$SRC/.githooks/$2" "$1/.git/hooks/${3:-$2}"
+  chmod +x "$1/.git/hooks/${3:-$2}"
+}
+
+# グローバルな core.hooksPath のフックの置き場所
+GLOBAL_HOOKS=$(git config --global --path core.hooksPath 2>/dev/null || git config --system --path core.hooksPath 2>/dev/null || true)
+
+# core.hooksPath を上書きすると、グローバルな hooksPath のフックが実行されなくなる。
+# 自前で持たない種類のフックは、グローバルのものを呼ぶだけのフックを置く（自前のフックは _chain.sh で呼ぶ）
+# relay_global_hooks <リポジトリ>
+relay_global_hooks() {
+  [ -n "$GLOBAL_HOOKS" ] && [ -d "$GLOBAL_HOOKS" ] || return 0
+  for h in "$GLOBAL_HOOKS"/*; do
+    name=$(basename "$h")
+    [ -f "$h" ] && [ -x "$h" ] || continue
+    case "$name" in
+      pre-commit | commit-msg | pre-push | _chain.sh | *.sample) continue ;;
+    esac
+    printf '#!/bin/sh\n# グローバルな core.hooksPath の %s を呼ぶ（run_onchange_after_git-setup.sh が生成）\n. "$(dirname "$0")/_chain.sh"\nrun_global_hook %s "$@"\n' "$name" "$name" > "$1/.git/hooks/$name"
+    chmod +x "$1/.git/hooks/$name"
+  done
+}
+
+# ---- chezmoi ソース（dotfiles リポジトリ） ----
+if [ -d "$SRC/.git" ]; then
+  # 制限付きの PC の ~/.gitconfig（その PC の既存の ID など）より優先されるよう、リポジトリ単位で設定する
+  git -C "$SRC" config user.name {{ .identity.name | quote }}
+  git -C "$SRC" config user.email {{ .identity.email | quote }}
+  git -C "$SRC" config user.useConfigOnly true
+  # 署名を検証するときに信頼する鍵（公開リポジトリのコミットはこの鍵で署名する）
+  git -C "$SRC" config gpg.ssh.allowedSignersFile "$SRC/.allowed_signers"
+  # グローバルな core.hooksPath があっても、このリポジトリのフックを使う
+  # 相対パスだと追加の worktree でフックが見つからず、検査が実行されないので、絶対パスにする
+  git -C "$SRC" config core.hooksPath "$SRC/.git/hooks"
+  # pre-push フックが参照する値
+  git -C "$SRC" config dotfiles.allowedEmail {{ .identity.email | quote }}
+  git -C "$SRC" config dotfiles.machine {{ .machine | quote }}
+{{- if eq .machine "restricted" }}
+  # 制限付きの PC: 公開リポジトリは読み取り専用、push は中継リポジトリだけ
+  git -C "$SRC" remote set-url origin {{ .repos.public | quote }}
+  git -C "$SRC" remote set-url --push origin DISABLED
+  if git -C "$SRC" remote get-url relay >/dev/null 2>&1; then
+    git -C "$SRC" remote set-url relay {{ .repos.relay | quote }}
+  else
+    git -C "$SRC" remote add relay {{ .repos.relay | quote }}
+  fi
+  git -C "$SRC" config dotfiles.relayUrl {{ .repos.relay | quote }}
+  # 制限付きの PC では署名しない（グローバルな設定で署名が有効でも、その PC の鍵を使わない）
+  git -C "$SRC" config commit.gpgsign false
+  # 公開リポジトリは認証なしで読める。認証を求められても、キーチェーンにあるその PC の既存の認証情報を送らない
+  git -C "$SRC" config credential.helper ""
+  # 取り込みは fast-forward だけにし、署名を検証できないコミットを取り込まない（chezmoi update は .scripts/verified-pull.sh で全コミットを検証する）
+  git -C "$SRC" config pull.ff only
+  git -C "$SRC" config merge.verifySignatures true
+{{- else }}
+  # 制限なしの PC: 公開リポジトリのコミットに署名する（制限付きの PC は署名を検証できないコミットを取り込まない）
+  SIGNING_KEY="{{ .chezmoi.homeDir }}/.ssh/id_ed25519_dotfiles_signing.pub"
+  if [ -f "$SIGNING_KEY" ]; then
+    git -C "$SRC" config gpg.format ssh
+    git -C "$SRC" config user.signingkey "$SIGNING_KEY"
+    # 秘密鍵は Bitwarden の保管庫にある。署名は Bitwarden の SSH エージェントに頼む
+    git -C "$SRC" config gpg.ssh.program "$SRC/.scripts/ssh-keygen-bitwarden.sh"
+    git -C "$SRC" config commit.gpgsign true
+  else
+    git -C "$SRC" config commit.gpgsign false
+    echo "git-setup: 署名用の鍵がありません: ${SIGNING_KEY}（docs/local/restricted-pc.md の「コミットの署名と検証」）" >&2
+  fi
+{{- end }}
+  for hook in _chain.sh pre-commit commit-msg pre-push; do
+    install_hook "$SRC" "$hook"
+  done
+  relay_global_hooks "$SRC"
+  echo "git-setup: 設定とフックを配置しました: $SRC"
+fi
+
+# ---- ~/.config のローカル git（ある場合だけ） ----
+if [ -d "$CFG/.git" ]; then
+  for hook in _chain.sh pre-commit commit-msg; do
+    install_hook "$CFG" "$hook"
+  done
+  # *.local も記録するので、push はすべて止める
+  install_hook "$CFG" block-push pre-push
+  # グローバルな core.hooksPath があっても、このリポジトリのフックを使う
+  # （絶対パスにする理由は chezmoi ソースと同じ）
+  git -C "$CFG" config core.hooksPath "$CFG/.git/hooks"
+  relay_global_hooks "$CFG"
+  echo "git-setup: フックを配置しました: $CFG"
+fi
+
+# ---- 非公開ノート（.chezmoiexternal で取り込んだリポジトリ。ある場合だけ） ----
+NOTES="$CFG/docs/local"
+if [ -d "$NOTES/.git" ]; then
+  for hook in _chain.sh pre-commit commit-msg; do
+    install_hook "$NOTES" "$hook"
+  done
+  echo "git-setup: フックを配置しました: $NOTES"
+fi
+
+# ---- gitleaks のローカル設定のひな形（既にあれば何もしない） ----
+LOCAL="$CFG/gitleaks/local.toml"
+if [ ! -f "$LOCAL" ]; then
+  mkdir -p "$(dirname "$LOCAL")"
+  cat > "$LOCAL" <<'TOML'
+# gitleaks ローカル設定（このマシン専用。chezmoi add しない）
+# pre-commit / commit-msg フックがこのファイルを優先して使う
+
+[extend]
+# 共有設定（その先でデフォルトのルール）を引き継ぐ
+path = "{{ .chezmoi.sourceDir }}/.gitleaks.toml"
+
+# 公開できないルールをここに書く（制限付きの PC では非公開のドメイン・その PC のユーザー名・ホスト名）
+# [[rules]]
+# id = "private-domain"
+# description = "非公開のドメイン"
+# regex = '''example-corp\.co\.jp'''
+TOML
+  echo "git-setup: ひな形を作成しました: $LOCAL"
+fi

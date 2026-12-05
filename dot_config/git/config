@@ -1,0 +1,22 @@
+[push]
+	default = current
+[core]
+	ignorecase = false
+	quotepath = false
+	editor = hx
+	# pager = delta
+[color]
+	ui = true
+[init]
+	defaultBranch = main
+# [interactive]
+# 	diffFilter = delta --color-only
+# [delta]
+#     side-by-side = true
+#     navigate = true  # use n and N to move between diff sections
+#     dark = true      # or light = true, or omit for auto-detection
+
+# このマシンだけの設定（個人のもの以外のメールアドレスなど）。chezmoi では管理しない
+# ファイルがなければ無視される
+[include]
+	path = config.local

@@ -1,0 +1,17 @@
+# マシンごとの管理対象
+# common 以外のグループは、chezmoi.toml の machine が一致するマシンでだけ apply される
+# どのグループにも書いていない管理対象は全マシンで apply される
+# 仕組みは .chezmoiignore を参照
+
+[modules]
+common = []
+
+open = [
+  ".config/home-manager",
+  ".config/mise/conf.d/open.toml",
+]
+
+restricted = [
+  ".config/mise/conf.d/restricted.toml",
+  ".config/zellij/layouts/restricted",
+]

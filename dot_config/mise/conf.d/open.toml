@@ -1,0 +1,13 @@
+# 制限なしの PC だけで入れるツール（chezmoi の modules.toml で open に指定）
+# 全 PC 共通のツールは ../config.toml へ
+# mise use -g は config.toml に書き込むので、ここへは直接編集して追加する
+[tools]
+codex = "latest"
+"npm:@bitwarden/cli" = "latest"
+"npm:@microsoft/compose-language-service" = "latest"
+"npm:@openai/codex" = "latest"
+"npm:@sasazame/ccresume" = "latest"
+"npm:dockerfile-language-server-nodejs" = "latest"
+"npm:druk" = "latest"
+"npm:madoko" = "latest"
+"npm:yarn" = "latest"

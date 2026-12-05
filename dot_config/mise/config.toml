@@ -1,0 +1,8 @@
+[tools]
+chezmoi = "latest"
+deno = "latest"
+gitleaks = "latest"
+node = "latest"
+"npm:ccstatusline" = "latest"
+pnpm = "latest"
+uv = "latest"

@@ -1,0 +1,16 @@
+# gitleaks 共有設定（公開リポジトリに含める）
+# 公開できないルール（非公開のドメイン等）はここに書かず ~/.config/gitleaks/local.toml へ
+# chezmoi は "." で始まるソースファイルを apply しないので、ホームには配置されない
+
+[extend]
+useDefault = true
+
+# 公開してよい独自ルールを追加する場合
+# [[rules]]
+# id = "xxx"
+# description = "..."
+# regex = '''...'''
+
+# 誤検知の除外（パス単位）
+# [allowlist]
+# paths = ['''path/to/file''']

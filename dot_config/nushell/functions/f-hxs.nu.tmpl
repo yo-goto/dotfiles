@@ -1,0 +1,11 @@
+# steel plugin版 helix (mattwparas/helix, steel-event-system) を起動
+#
+# TMUXをダミーでセットしているのは、termina backendの
+# dynamic_background_color機能(TMUX未設定時のみ有効)を無効化するため。
+# この機能がAlacrittyで背景を透過ではなく黒にしてしまう問題の回避策。
+# (tmux自体は使っていないが、tmuxバイナリが無いので他のTMUX参照箇所への副作用は無い)
+export def --wrapped hs [...args] {
+	with-env {HELIX_RUNTIME: "{{ .chezmoi.homeDir }}/development/oss/src/helix-steel/runtime", TMUX: "1"} {
+		^"{{ .chezmoi.homeDir }}/.local/helix-steel/bin/hx" ...$args
+	}
+}

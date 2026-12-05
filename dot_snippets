@@ -1,0 +1,5 @@
+printf '%s\n'
+gh gist create "NAME" -p -w -d "DESC"
+gh repo create "NAME" --public -d "DESC"
+sudo lsof -P -i:3000
+sudo kill -9

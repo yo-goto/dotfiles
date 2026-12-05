@@ -1,0 +1,3 @@
+# bash は普段使わない。PATH は zsh の設定（~/.zshenv）から借りる
+PATH="$(zsh -c 'printf %s "$PATH"')"
+export PATH

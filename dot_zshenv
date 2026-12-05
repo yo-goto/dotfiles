@@ -1,0 +1,3 @@
+# zsh の設定は ~/.config/zsh に置く（このファイルだけは ~ にないと読まれない）
+export ZDOTDIR="$HOME/.config/zsh"
+source "$ZDOTDIR/.zshenv"

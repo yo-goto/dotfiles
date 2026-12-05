@@ -1,0 +1,4 @@
+# 制限付きの PC だけで入れるツール（chezmoi の modules.toml で restricted に指定）
+# 全 PC 共通のツールは ../config.toml へ
+# mise use -g は config.toml に書き込むので、ここへは直接編集して追加する
+[tools]

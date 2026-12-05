@@ -1,0 +1,10 @@
+# dotfiles リポジトリのコミットに使う個人の ID（GitHub の noreply アドレスなので公開してよい）
+[identity]
+name = "yo-goto"
+email = "50942816+yo-goto@users.noreply.github.com"
+
+# リポジトリの URL（制限付きの PC の remote 設定、非公開ノートの取り込みに使う）
+[repos]
+public = "https://github.com/yo-goto/dotfiles.git"
+relay = "git@github-dotfiles-relay:yo-goto/dotfiles-relay.git"
+notes = "https://github.com/yo-goto/dotfiles-notes.git"

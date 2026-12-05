@@ -1,0 +1,3 @@
+# ログインシェルでは .zshenv の後に /etc/zprofile の path_helper が PATH を並べ替え、
+# /usr/bin などが先頭に来る。.zshenv で決めた順序に戻す
+_prepend_user_path

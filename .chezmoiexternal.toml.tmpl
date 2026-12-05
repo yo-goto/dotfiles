@@ -1,0 +1,10 @@
+# chezmoi のソースの外にあるものを取り込む
+# 非公開ノート: chezmoi.toml で privateNotes = true の PC だけ clone する（権限のない PC では取得しない）
+# 取り込んだディレクトリの中で git commit / push する。chezmoi が行うのは clone と pull だけ
+{{- if index . "privateNotes" | default false }}
+
+[".config/docs/local"]
+  type = "git-repo"
+  url = {{ .repos.notes | quote }}
+  refreshPeriod = "168h"
+{{- end }}

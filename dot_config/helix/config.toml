@@ -1,0 +1,63 @@
+theme = "customizedUI"
+
+[editor]
+# shell = ["nu"]
+cursorline = false
+popup-border = "all"
+undercurl = true
+# end-of-line-diagnostics = "hint"
+auto-format = true
+bufferline = "always"
+
+[editor.cursor-shape]
+insert = "bar"
+normal = "block"
+select = "underline"
+
+[editor.file-picker]
+hidden = false
+
+[editor.lsp]
+display-inlay-hints = true
+
+[editor.indent-guides]
+render = true
+rainbow-option = "normal"
+
+[editor.inline-diagnostics]
+cursor-line = "hint" # show warnings and errors on the cursorline inline
+
+[editor.soft-wrap]
+enable = true # viewに合わせて折り返す
+
+# [editor.auto-pairs]
+# '(' = ')'
+# '{' = '}'
+# '[' = ']'
+# '"' = '"'
+# '`' = '`'
+# '<' = '>'
+
+
+[keys.normal]
+A-g = [":new", ":insert-output lazygit", ":buffer-close!", ":redraw"]
+# 行の入れ替え
+C-j = ["extend_to_line_bounds", "delete_selection", "paste_after"]
+C-k = [
+  "extend_to_line_bounds",
+  "delete_selection",
+  "move_line_up",
+  "paste_before",
+]
+C-y = [
+  ":sh zellij run -c -f -x 10% -y 10% --width 80% --height 80% -- bash ~/.config/helix/yazi-picker.sh open",
+]
+# "C-y y" = [":sh zellij run -c -f -x 10% -y 10% --width 80% --height 80% -- bash ~/.config/helix/yazi-picker.sh open"]
+# "C-y v" = [":sh zellij run -c -f -x 10% -y 10% --width 80% --height 80% -- bash ~/.config/helix/yazi-picker.sh vsplit"]
+
+[keys.normal.space]
+t = ":sh cargo run 2>&1 || true"
+# rustプログラムの実行
+
+[keys.insert]
+C-space = ["completion"] # vscodeのtrigger suggestionと同じに

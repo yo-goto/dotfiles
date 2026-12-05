@@ -1,0 +1,22 @@
+{{- /* 初回の chezmoi init で質問する。答えは ~/.config/chezmoi/chezmoi.toml に保存される */ -}}
+{{- $machine := promptStringOnce . "machine" "machine (open/restricted)" -}}
+{{- /* 非公開ノート（dotfiles-notes）を ~/.config/docs/local に取り込むか。リポジトリへの権限がある PC だけ true にする */ -}}
+{{- $privateNotes := promptBoolOnce . "privateNotes" "use private notes (dotfiles-notes)" false -}}
+[data]
+machine = {{ $machine | quote }}
+privateNotes = {{ $privateNotes }}
+
+# chezmoi update では git pull の代わりに、署名を検証してから取り込むスクリプトを使う
+[update]
+command = "sh"
+args = [{{ printf "%s/.scripts/verified-pull.sh" .chezmoi.sourceDir | quote }}]
+{{- if eq $machine "restricted" }}
+# 制限付きの PC: 取り込んだ後に自動で apply しない。chezmoi diff で確認してから apply する
+apply = false
+{{- end }}
+{{- if lookPath "nu" }}
+
+# chezmoi cd で nu を開く（指定しないと zsh が起動し、nu から実行したときは NU_VERSION があるので nu に切り替わらない）
+[cd]
+command = "nu"
+{{- end }}

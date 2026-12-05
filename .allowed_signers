@@ -1,0 +1,5 @@
+# 公開リポジトリのコミットの署名に使う鍵（公開鍵なので公開してよい）
+# 制限付きの PC は、ここにある鍵で署名されたコミットだけを取り込む（.scripts/verified-pull.sh）
+# 書式: <メールアドレス> namespaces="git" <公開鍵>
+# 鍵の作成と登録: docs/local/restricted-pc.md の「コミットの署名と検証」
+50942816+yo-goto@users.noreply.github.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDOYN5WPh3xX4ypeFy9ru9RimONBTY1nJvfeJwHugDcJ dotfiles signing key

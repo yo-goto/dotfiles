@@ -1,0 +1,103 @@
+# 対話シェルで読まれる。ふだんは nushell に切り替え、zsh のまま使うときだけ対話用の設定を読む
+#
+# 構成: 定数 → 関数 → 実行
+# - このファイルの中だけで使う定数は ZSHRC_*、関数は zshrc::* と名付ける（最後にまとめて消す）
+# - 定数に readonly（typeset -r）を付けない（読み直すとエラーになる）
+# - ツールの初期化と .zshrc.local.zsh は関数の中で読まない（中の typeset がローカル変数になり、消えてしまう）
+
+# エディタなどが zsh -i -c '...' で環境を読みに来たときは、ここで終える（.zshenv の環境だけで足りる）
+[[ -n $ZSH_EXECUTION_STRING ]] && return
+
+# ---- 定数 ----
+
+# ZDOTDIR があるため読まれないファイル。インストーラなどが書き足すことがある
+typeset -ga ZSHRC_UNREAD_FILES=(~/{.zprofile,.zshrc,.zlogin,.bashrc,.profile})
+
+typeset -gi ZSHRC_HISTORY_SIZE=100000
+typeset -g ZSHRC_COMPLETION_DIR=$HOMEBREW_PATH/share/zsh/site-functions
+typeset -g ZSHRC_COMPLETION_DUMP=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump
+
+# 初期化用のコードを出力するコマンド。上から順に実行し、入っていないツールは飛ばす
+typeset -ga ZSHRC_TOOL_INITS=(
+  'fzf --zsh'
+  'zoxide init zsh'
+  'direnv hook zsh'
+  'starship init zsh'
+)
+
+# ---- 関数 ----
+
+# コマンドが使えるか
+function zshrc::has_command {
+  (( ${+commands[$1]} ))
+}
+
+# 読まれないファイルが作られていたら警告する
+function zshrc::warn_unread_files {
+  local file
+  for file in $^ZSHRC_UNREAD_FILES(N); do
+    print -ru2 -- "warning: $file は読まれない。中身を ~/.config/zsh/.zshenv.local.zsh などに移して消すこと"
+  done
+}
+
+# nushell に切り替えるべきか。次のどれかに当てはまれば zsh のまま使う
+# - INTERACTIVE_SHELL=zsh（PC ごとなら .zshenv.local.zsh、一時的なら起動時に指定）
+# - nu の中から zsh を起動した（nu は子プロセスに NU_VERSION を渡す）
+# - nu がない PC
+function zshrc::should_use_nu {
+  [[ ${INTERACTIVE_SHELL:-nu} == nu && -z $NU_VERSION ]] && zshrc::has_command nu
+}
+
+# 履歴（HISTFILE は既定の $ZDOTDIR/.zsh_history）
+function zshrc::setup_history {
+  HISTSIZE=$ZSHRC_HISTORY_SIZE
+  SAVEHIST=$ZSHRC_HISTORY_SIZE
+  setopt share_history hist_ignore_all_dups hist_ignore_space hist_reduce_blanks
+}
+
+# 操作（キーバインドは nushell に合わせて vi モード）
+function zshrc::setup_editing {
+  setopt auto_cd interactive_comments no_beep
+  bindkey -v
+  KEYTIMEOUT=1  # Esc を押してからノーマルモードになるまでの待ち時間（1 = 10 ミリ秒）
+}
+
+# 補完（Homebrew で入れたツールの補完も読む）
+function zshrc::setup_completion {
+  fpath=($ZSHRC_COMPLETION_DIR(N-/) $fpath)
+  zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+  zstyle ':completion:*' menu select
+
+  mkdir -p ${ZSHRC_COMPLETION_DUMP:h}
+  autoload -Uz compinit
+  # -i: 安全でない（group 書き込み可などの）ディレクトリは確認を出さずに読み飛ばす
+  compinit -i -d $ZSHRC_COMPLETION_DUMP
+}
+
+# ---- 実行 ----
+
+zshrc::warn_unread_files
+
+if zshrc::should_use_nu; then
+  exec nu
+fi
+
+# ここから、zsh を対話で使うときだけ実行される
+zshrc::setup_history
+zshrc::setup_editing
+zshrc::setup_completion
+
+for ZSHRC_INIT in $ZSHRC_TOOL_INITS; do
+  if zshrc::has_command ${ZSHRC_INIT%% *}; then
+    eval "$(${(z)ZSHRC_INIT})"  # ${(z)...} はコマンドと引数に分ける
+  fi
+done
+
+unset -m 'ZSHRC_*'
+unfunction -m 'zshrc::*'
+
+# エイリアス・関数は nushell 側だけで管理する
+# この PC だけの zsh 用の設定は .zshrc.local.zsh に書く（chezmoi では管理しない）
+if [[ -r $ZDOTDIR/.zshrc.local.zsh ]]; then
+  source $ZDOTDIR/.zshrc.local.zsh
+fi

@@ -1,0 +1,13 @@
+# Markdownレンダリング対応のfork版 helix (mhersson/helix, タグ固定) を起動
+# ソース: ~/development/oss/src/helix-mhersson
+#
+# TMUXのダミー設定は hs (f-hxs.nu) と同じ回避策。termina backendの
+# dynamic_background_color(TMUX未設定時のみ有効)が、Alacrittyで背景を
+# 透過ではなく黒にしてしまうのを防ぐ。tmuxバイナリが無いのでクリップボード等への副作用は無い。
+# ただしKitty graphicsの自動判定も無効になるため、Ghostty/kittyで画像を出すなら
+# config.tomlで kitty-graphics = "on" を指定する必要がある。
+export def --wrapped hm [...args] {
+	with-env {HELIX_RUNTIME: "{{ .chezmoi.homeDir }}/development/oss/src/helix-mhersson/runtime", TMUX: "1"} {
+		^"{{ .chezmoi.homeDir }}/.local/helix-mhersson/bin/hx" ...$args
+	}
+}

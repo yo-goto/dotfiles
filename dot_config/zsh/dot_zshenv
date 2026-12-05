@@ -1,0 +1,51 @@
+# どの zsh でも読まれる（ログイン・対話・zsh -c のすべて）
+# PATH と環境変数は zsh で一元管理する。nushell や Claude Code が実行するコマンドもこれを引き継ぐ
+#
+# このファイルには全 PC 共通のものだけを書く
+# その PC だけのもの・公開できない情報は .zshenv.local.zsh に書く（chezmoi では管理しない）
+#
+# - 同じシェルで読み直されることがある（Claude Code のフックなど）ので、readonly を使わない
+# - .zshenv.local.zsh は関数の中で読まない（中の typeset がローカル変数になり、消えてしまう）
+
+typeset -gU path fpath  # 重複を自動で取り除く
+
+# ---- 関数 ----
+
+# _user_path を PATH の先頭に置く（.zprofile でも使う）
+# シェルに残るので、コマンド名の補完の候補に出ないように _ を付ける（_user_path も、残る内部用の変数という印）
+function _prepend_user_path {
+  path=($_user_path $path)
+}
+
+# ---- 環境変数 ----
+export XDG_CONFIG_HOME=$HOME/.config
+
+export EDITOR=hx SUDO_EDITOR=hx
+export EZA_CONFIG_DIR=$XDG_CONFIG_HOME/eza
+export APPLICATION_SUPPORT="$HOME/Library/Application Support/"
+
+export RUSTUP_HOME=$HOME/.rustup
+export CARGO_HOME=$HOME/.cargo
+export GOPATH=$HOME/go
+export HOMEBREW_PATH=/opt/homebrew
+
+# ---- PATH ----
+# 先に書いたものほど優先される。.zprofile もこの順序を使う
+_user_path=(
+  $HOME/.local/share/mise/shims
+  $GOPATH/bin
+  $CARGO_HOME/bin
+  $HOME/.local/bin
+  $HOMEBREW_PATH/bin
+  $HOMEBREW_PATH/sbin
+)
+
+# ---- この PC だけの設定 ----
+# PATH は _user_path+=(...) で足す。共通のものより優先するなら _user_path=(... $_user_path) と書く
+if [[ -r $ZDOTDIR/.zshenv.local.zsh ]]; then
+  source $ZDOTDIR/.zshenv.local.zsh
+fi
+
+# ---- PATH に反映 ----
+_user_path=(${^_user_path}(N-/))  # 存在するディレクトリだけ残す
+_prepend_user_path

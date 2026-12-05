@@ -1,0 +1,55 @@
+# ---- リポジトリ用のファイル（ホームには配置しない）----
+README.md
+LICENSE
+docs/**
+
+# ---- 共通 ----
+**/.DS_Store
+**/history.txt
+
+# ---- このマシンだけの設定（*.local）は管理しない ----
+**/*.local
+**/*.local.*
+.config/gitleaks/**
+
+# ---- fish ----
+.config/fish/fish_variables
+.config/fish/functions/**
+.config/fish/completions/**
+.config/fish/themes/**
+.config/fish/conf.d/*
+.config/fish/conf.d/**/*
+!.config/fish/conf.d/config**
+
+# ---- nushell ----
+
+# ---- Claude Code ----
+.config/.claude/settings.local.json
+
+# ---- zsh ----
+.config/zsh/.zsh_history
+.config/zsh/.zsh_sessions/**
+.config/zsh/.zcompdump*
+
+# ---- zellij ----
+.config/zellij/plugins/*
+
+# ---- マシンごとの管理対象（.chezmoidata/modules.toml）----
+# machine が一致しないグループのパスを除外する
+{{- $machine := index . "machine" | default "" }}
+{{- range $group, $paths := .modules }}
+{{-   if and (ne $group "common") (ne $group $machine) }}
+{{-     range $paths }}
+{{ . }}
+{{ . }}/**
+{{-     end }}
+{{-   end }}
+{{- end }}
+
+# ---- 非公開ノート ----
+# external で取り込まない PC（手で置いた場合を含む）では除外し、chezmoi add でソースに入らないようにする
+# external で取り込む PC では除外しない（除外すると取り込まれない）
+{{- if not (index . "privateNotes" | default false) }}
+.config/docs/local
+.config/docs/local/**
+{{- end }}
