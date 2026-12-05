@@ -19,6 +19,7 @@
 | エディタ | [helix](https://github.com/helix-editor/helix) | メインのエディタ |
 | ターミナル | [ghostty](https://github.com/ghostty-org/ghostty) | メインのターミナル |
 | マルチプレクサ | [zellij](https://github.com/zellij-org/zellij) | ペイン・タブ・セッションの管理 |
+| AI エージェント | [orca](https://github.com/stablyai/orca) | コーディングエージェントを並列で動かす（worktree・ターミナルの管理） |
 | CLI | [lazygit](https://github.com/jesseduffield/lazygit) | git の操作（helix からも呼び出す） |
 | CLI | [yazi](https://github.com/sxyazi/yazi) | ファイルマネージャ（helix のファイル選択にも使う） |
 | CLI | [eza](https://github.com/eza-community/eza) | ls の代わり |

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "keybindings": {},
+  "platforms": {
+    "darwin": {
+      "sidebar.projects.toggleCollapse": [],
+      "sidebar.left.toggle": [
+        "Mod+Alt+P"
+      ],
+      "sidebar.right.toggle": [
+        "Mod+Alt+Shift+P"
+      ],
+      "worktree.quickOpen": [
+        "Mod+O"
+      ],
+      "tab.openQuickCommandsMenu": [
+        "Mod+P"
+      ]
+    },
+    "linux": {},
+    "win32": {}
+  },
+  "migrations": {
+    "legacySettings": "done"
+  }
+}
